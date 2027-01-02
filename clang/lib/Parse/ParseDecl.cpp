@@ -670,34 +670,41 @@ void Parser::ParseGNUAttributeArgs(
     ParseAvailabilityAttribute(*AttrName, AttrNameLoc, Attrs, EndLoc, ScopeName,
                                ScopeLoc, Form);
     return;
-  } else if (AttrKind == ParsedAttr::AT_ExternalSourceSymbol) {
+  }
+  if (AttrKind == ParsedAttr::AT_ExternalSourceSymbol) {
     ParseExternalSourceSymbolAttribute(*AttrName, AttrNameLoc, Attrs, EndLoc,
                                        ScopeName, ScopeLoc, Form);
     return;
-  } else if (AttrKind == ParsedAttr::AT_ObjCBridgeRelated) {
+  }
+  if (AttrKind == ParsedAttr::AT_ObjCBridgeRelated) {
     ParseObjCBridgeRelatedAttribute(*AttrName, AttrNameLoc, Attrs, EndLoc,
                                     ScopeName, ScopeLoc, Form);
     return;
-  } else if (AttrKind == ParsedAttr::AT_SwiftNewType) {
+  }
+  if (AttrKind == ParsedAttr::AT_SwiftNewType) {
     ParseSwiftNewTypeAttribute(*AttrName, AttrNameLoc, Attrs, EndLoc, ScopeName,
                                ScopeLoc, Form);
     return;
-  } else if (AttrKind == ParsedAttr::AT_TypeTagForDatatype) {
+  }
+  if (AttrKind == ParsedAttr::AT_TypeTagForDatatype) {
     ParseTypeTagForDatatypeAttribute(*AttrName, AttrNameLoc, Attrs, EndLoc,
                                      ScopeName, ScopeLoc, Form);
     return;
-  } else if (attributeIsTypeArgAttr(*AttrName, Form.getSyntax(), ScopeName)) {
+  }
+  if (attributeIsTypeArgAttr(*AttrName, Form.getSyntax(), ScopeName)) {
     ParseAttributeWithTypeArg(*AttrName, AttrNameLoc, Attrs, ScopeName,
                               ScopeLoc, Form);
     return;
-  } else if (AttrKind == ParsedAttr::AT_CountedBy ||
-             AttrKind == ParsedAttr::AT_CountedByOrNull ||
-             AttrKind == ParsedAttr::AT_SizedBy ||
-             AttrKind == ParsedAttr::AT_SizedByOrNull) {
+  }
+  if (AttrKind == ParsedAttr::AT_CountedBy ||
+      AttrKind == ParsedAttr::AT_CountedByOrNull ||
+      AttrKind == ParsedAttr::AT_SizedBy ||
+      AttrKind == ParsedAttr::AT_SizedByOrNull) {
     ParseBoundsAttribute(*AttrName, AttrNameLoc, Attrs, ScopeName, ScopeLoc,
                          Form);
     return;
-  } else if (AttrKind == ParsedAttr::AT_CXXAssume) {
+  }
+  if (AttrKind == ParsedAttr::AT_CXXAssume) {
     ParseCXXAssumeAttributeArg(Attrs, AttrName, AttrNameLoc, ScopeName,
                                ScopeLoc, EndLoc, Form);
     return;
@@ -1386,10 +1393,9 @@ void Parser::ParseAvailabilityAttribute(
       if (Keyword == Ident_message) {
         MessageExpr = ParseUnevaluatedStringLiteralExpression();
         break;
-      } else {
-        ReplacementExpr = ParseUnevaluatedStringLiteralExpression();
-        continue;
       }
+      ReplacementExpr = ParseUnevaluatedStringLiteralExpression();
+      continue;
     }
     if (Keyword == Ident_environment) {
       if (Tok.isNot(tok::identifier)) {
@@ -1806,7 +1812,7 @@ void Parser::DiagnoseMisplacedCXX11Attribute(ParsedAttributes &Attrs,
          Tok.is(tok::kw_alignas) || Tok.isRegularKeywordAttribute());
 
   // Consume the attributes.
-  auto Keyword =
+  auto *Keyword =
       Tok.isRegularKeywordAttribute() ? Tok.getIdentifierInfo() : nullptr;
   SourceLocation Loc = Tok.getLocation();
   ParseCXX11Attributes(Attrs);
@@ -2703,7 +2709,7 @@ Decl *Parser::ParseDeclarationAfterDeclaratorAndAttributes(
 
     InitializerScopeRAII InitScope(*this, D, ThisDecl);
 
-    auto ThisVarDecl = dyn_cast_or_null<VarDecl>(ThisDecl);
+    auto *ThisVarDecl = dyn_cast_or_null<VarDecl>(ThisDecl);
     auto RunSignatureHelp = [&]() {
       QualType PreferredType =
           Actions.CodeCompletion().ProduceConstructorSignatureHelp(
@@ -3058,7 +3064,8 @@ bool Parser::ParseImplicitInt(DeclSpec &DS, CXXScopeSpec *SS,
     ConsumeToken();
     // There may be other declaration specifiers after this.
     return true;
-  } else if (II != Tok.getIdentifierInfo()) {
+  }
+  if (II != Tok.getIdentifierInfo()) {
     // If no type was suggested, the correction is to a keyword
     Tok.setKind(II->getTokenID());
     // There may be other declaration specifiers after this.
@@ -6861,8 +6868,8 @@ void Parser::ParseDirectDeclarator(Declarator &D) {
         if (EllipsisLoc.isValid())
           DiagnoseMisplacedEllipsisInDeclarator(EllipsisLoc, D);
         return;
-      } else
-        D.setEllipsisLoc(EllipsisLoc);
+      }
+      D.setEllipsisLoc(EllipsisLoc);
 
       // The ellipsis can't be followed by a parenthesized declarator. We
       // check for that in ParseParenDeclarator, after we have disambiguated
@@ -8057,8 +8064,9 @@ void Parser::ParseBracketDeclarator(Declarator &D) {
                                             T.getCloseLocation()),
                   std::move(attrs), T.getCloseLocation());
     return;
-  } else if (Tok.getKind() == tok::numeric_constant &&
-             GetLookAheadToken(1).is(tok::r_square)) {
+  }
+  if (Tok.getKind() == tok::numeric_constant &&
+      GetLookAheadToken(1).is(tok::r_square)) {
     // [4] is very common.  Parse the numeric constant expression.
     ExprResult ExprRes(Actions.ActOnNumericConstant(Tok, getCurScope()));
     ConsumeToken();
@@ -8073,7 +8081,8 @@ void Parser::ParseBracketDeclarator(Declarator &D) {
                                             T.getCloseLocation()),
                   std::move(attrs), T.getCloseLocation());
     return;
-  } else if (Tok.getKind() == tok::code_completion) {
+  }
+  if (Tok.getKind() == tok::code_completion) {
     cutOffParsing();
     Actions.CodeCompletion().CodeCompleteBracketDeclarator(getCurScope());
     return;
