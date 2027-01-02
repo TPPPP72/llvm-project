@@ -864,7 +864,8 @@ Decl *Parser::ParseAliasDeclarationAfterDeclarator(
     // No removal fixit: can't recover from this.
     SkipUntil(tok::semi);
     return nullptr;
-  } else if (D.TypenameLoc.isValid())
+  }
+  if (D.TypenameLoc.isValid())
     Diag(D.TypenameLoc, diag::err_alias_declaration_not_identifier)
         << FixItHint::CreateRemoval(
                SourceRange(D.TypenameLoc, D.SS.isNotEmpty() ? D.SS.getEndLoc()
@@ -2465,7 +2466,7 @@ void Parser::HandleMemberFunctionDeclDelays(Declarator &DeclaratorInfo,
   if (NeedLateParse) {
     // Push this method onto the stack of late-parsed method
     // declarations.
-    auto LateMethod = new LateParsedMethodDeclaration(this, ThisDecl);
+    auto *LateMethod = new LateParsedMethodDeclaration(this, ThisDecl);
     getCurrentClass().LateParsedDeclarations.push_back(LateMethod);
 
     // Push tokens for each parameter. Those that do not have defaults will be
@@ -3442,7 +3443,7 @@ void Parser::SkipCXXMemberSpecification(SourceLocation RecordLoc,
     ParseScope ClassScope(this, Scope::ClassScope | Scope::DeclScope);
     ParsingClassDefinition ParsingDef(*this, TagDecl, /*NonNestedClass*/ true,
                                       TagType == DeclSpec::TST_interface);
-    auto OldContext =
+    auto *OldContext =
         Actions.ActOnTagStartSkippedDefinition(getCurScope(), TagDecl);
 
     // Parse the bases but don't attach them to the class.
@@ -3963,7 +3964,8 @@ MemInitResult Parser::ParseMemInitializer(Decl *ConstructorDecl) {
     return Actions.ActOnMemInitializer(ConstructorDecl, getCurScope(), SS, II,
                                        TemplateTypeTy.get(), DS, IdLoc,
                                        InitList.get(), EllipsisLoc);
-  } else if (Tok.is(tok::l_paren)) {
+  }
+  if (Tok.is(tok::l_paren)) {
     BalancedDelimiterTracker T(*this, tok::l_paren);
     T.consumeOpen();
 
@@ -4006,8 +4008,8 @@ MemInitResult Parser::ParseMemInitializer(Decl *ConstructorDecl) {
 
   if (getLangOpts().CPlusPlus11)
     return Diag(Tok, diag::err_expected_either) << tok::l_paren << tok::l_brace;
-  else
-    return Diag(Tok, diag::err_expected) << tok::l_paren;
+
+  return Diag(Tok, diag::err_expected) << tok::l_paren;
 }
 
 ExceptionSpecificationType Parser::tryParseExceptionSpecification(
@@ -4804,7 +4806,7 @@ void Parser::ParseCXX11Attributes(ParsedAttributes &Attrs) {
 }
 
 void Parser::DiagnoseAndSkipCXX11Attributes() {
-  auto Keyword =
+  auto *Keyword =
       Tok.isRegularKeywordAttribute() ? Tok.getIdentifierInfo() : nullptr;
   // Start and end location of an attribute or an attribute list.
   SourceLocation StartLoc = Tok.getLocation();
@@ -4955,7 +4957,7 @@ void Parser::ParseHLSLRootSignatureAttributeArgs(ParsedAttributes &Attrs) {
     if (StringResult.isInvalid())
       return std::nullopt;
 
-    if (auto Lit = dyn_cast<StringLiteral>(StringResult.get()))
+    if (auto *Lit = dyn_cast<StringLiteral>(StringResult.get()))
       return Lit;
 
     return std::nullopt;
