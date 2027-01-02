@@ -1631,13 +1631,13 @@ void Parser::ParseClassSpecifier(tok::TokenKind TagTokKind,
                                  DeclSpecContext DSC,
                                  ParsedAttributes &Attributes) {
   DeclSpec::TST TagType;
-  if (TagTokKind == tok::kw_struct)
+  if (TagTokKind == tok::kw_struct) {
     TagType = DeclSpec::TST_struct;
-  else if (TagTokKind == tok::kw___interface)
+  } else if (TagTokKind == tok::kw___interface) {
     TagType = DeclSpec::TST_interface;
-  else if (TagTokKind == tok::kw_class)
+  } else if (TagTokKind == tok::kw_class) {
     TagType = DeclSpec::TST_class;
-  else {
+  } else {
     assert(TagTokKind == tok::kw_union && "Not a class specifier");
     TagType = DeclSpec::TST_union;
   }
@@ -2014,8 +2014,9 @@ void Parser::ParseClassSpecifier(tok::TokenKind TagTokKind,
       PP.EnterToken(Tok, /*IsReinject*/ true);
       Tok.setKind(tok::semi);
     }
-  } else
+  } else {
     TUK = TagUseKind::Reference;
+  }
 
   // Forbid misplaced attributes. In cases of a reference, we pass attributes
   // to caller to handle.
@@ -2259,13 +2260,13 @@ void Parser::ParseClassSpecifier(tok::TokenKind TagTokKind,
     assert(Tok.is(tok::l_brace) ||
            (getLangOpts().CPlusPlus && Tok.is(tok::colon)) ||
            isClassCompatibleKeyword());
-    if (SkipBody.ShouldSkip)
+    if (SkipBody.ShouldSkip) {
       SkipCXXMemberSpecification(StartLoc, AttrFixitLoc, TagType,
                                  TagOrTempResult.get());
-    else if (getLangOpts().CPlusPlus)
+    } else if (getLangOpts().CPlusPlus) {
       ParseCXXMemberSpecification(StartLoc, AttrFixitLoc, attrs, TagType,
                                   TagOrTempResult.get());
-    else {
+    } else {
       Decl *D =
           SkipBody.CheckSameAsPrevious ? SkipBody.New : TagOrTempResult.get();
       // Parse the definition body.
